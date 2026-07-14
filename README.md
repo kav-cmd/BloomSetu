@@ -35,5 +35,13 @@ streamlit run app.py
 - Rate limiting and caching for efficiency
 
 ---
+## Contributors
+
+This project was originally developed by **Esha Sharma** ([@esha2046](https://github.com/esha2046)) as part of an AI/ML open-ended project at RV College of Engineering.
+
+- **Esha Sharma** ([@esha2046](https://github.com/esha2046)) — Original author and developer
+- **Kavya** ([@kav-cmd](https://github.com/kav-cmd)) — Contributor
+
+This repository is maintained/adapted here by Kavya, building on the original project.
 
 *For detailed methodology, see METHODOLOGY.md and ML_METHODOLOGY.md*
