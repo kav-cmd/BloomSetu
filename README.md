@@ -1,47 +1,49 @@
-# BloomSetu
+# BloomSetu 🌸
 
-An AI-powered educational assessment platform for Indian curriculum (CBSE, ICSE, State Board). Teachers can generate questions from study materials, and students can take assessments with automated evaluation.
+**🔗 Live app:** https://bloomsetu.streamlit.app/
 
-## Quick Setup
+An AI-powered educational assessment platform for the Indian curriculum (CBSE, ICSE, State Boards). Teachers upload study materials and get auto-generated question papers mapped to **Bloom's Taxonomy**; students take the assessments and receive automated, semantically-evaluated feedback — not just keyword matching.
 
-### 1. Install Dependencies
+## How it works
+
+**Teacher flow:** upload study material (PDF / DOCX / images) → text and images are extracted → Gemini generates questions across Bloom's levels (Remember → Understand → Apply → Analyze → Evaluate → Create) with model answers and marking points.
+
+**Student flow:** take the generated assessment → answers are evaluated by a hybrid pipeline:
+
+- **Semantic similarity** — SBERT sentence embeddings + cosine similarity between the student's answer and the model answer (threshold 0.6), so a correct answer in *different words* still scores
+- **Point-wise coverage** — each marking point is embedded and matched individually, producing per-point feedback on what was covered and what was missed
+- **LLM feedback** — Gemini generates a detailed explanation of strengths and gaps
+
+## Engineering details
+
+- Rate limiting and request cooldowns to stay within API quotas, with a demo mode fallback when no API key is configured
+- Content-length optimization (chunking to ~1,500 chars) for efficient Gemini calls
+- Image compression before OCR/vision calls (≤200 KB)
+- Robust JSON parsing with retry for imperfect LLM output
+
+Full write-ups: [`METHODOLOGY.md`](METHODOLOGY.md) · [`ML_METHODOLOGY.md`](ML_METHODOLOGY.md)
+
+## Tech stack
+
+Python · Streamlit · Gemini API · sentence-transformers (SBERT) · scikit-learn · PyPDF2 · python-docx · Pillow
+
+## Run locally
+
 ```bash
 pip install -r requirements.txt
-```
-
-### 2. Configure API Key
-Create a `.env` file in the project root:
-```
-GEMINI_API_KEY=your_api_key_here
-```
-
-### 3. Run the App
-```bash
+echo "GEMINI_API_KEY=your_key_here" > .env
 streamlit run app.py
 ```
 
-## How It Works
+## Project structure
 
-1. **Teachers**: Upload study materials (PDFs, docs, images) → AI generates questions
-2. **Students**: Take assessments → Submit answers → Get automated evaluation with detailed feedback
-3. **AI Evaluation**: Uses Google Gemini API and semantic similarity models to grade answers accurately
-
-## Features
-
-- Multi-format support (PDF, DOCX, images)
-- Indian curriculum-aligned questions
-- Automated grading with partial credit
-- Detailed feedback for students
-- Rate limiting and caching for efficiency
-
----
-## Contributors
-
-This project was originally developed by **Esha Sharma** ([@esha2046](https://github.com/esha2046)) as part of an AI/ML open-ended project at RV College of Engineering.
-
-- **Esha Sharma** ([@esha2046](https://github.com/esha2046)) — Original author and developer
-- **Kavya** ([@kav-cmd](https://github.com/kav-cmd)) — Contributor
-
-This repository is maintained/adapted here by Kavya, building on the original project.
-
-*For detailed methodology, see METHODOLOGY.md and ML_METHODOLOGY.md*
+```
+app.py                 # Streamlit entry point
+question_generator.py  # Bloom's-level question generation
+evaluate.py            # SBERT + cosine-similarity answer evaluation
+extract.py             # PDF/DOCX/image text extraction
+curriculum.py          # CBSE/ICSE/State Board mappings
+ncert_references.py    # NCERT alignment
+auth.py / config.py / shared_state.py
+docs/                  # optimization & fix notes
+```
